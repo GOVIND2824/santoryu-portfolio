@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.qa/
+*.log
+.vercel/
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Only the runtime avatar helpers belong in the distributable site.
+/creative/*
+!/creative/avatar/
+/creative/avatar/*
+!/creative/avatar/cuff.js
+!/creative/avatar/sash.js
+!/creative/avatar/equipment.js
+!/creative/avatar/equipment.d.ts
+!/creative/avatar/finish.js
+!/creative/avatar/finish.d.ts

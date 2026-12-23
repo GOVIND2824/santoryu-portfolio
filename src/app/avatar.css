@@ -1,0 +1,378 @@
+/* The original illustration stays in place until the first complete 3D frame. */
+.portfolioContent {
+  display: contents;
+}
+.site[data-avatar="ready"] .heroFocus {
+  display: none;
+}
+.landing[data-avatar="ready"] .world {
+  background-image: url("/deck-night.webp");
+}
+.landing[data-avatar="ready"] .world::after {
+  background:
+    linear-gradient(180deg, #020708c7, transparent 20%, transparent 66%, #010907e5),
+    linear-gradient(90deg, #0107089c 0%, #01080ce8 28%, #02090b55 52%, transparent 80%);
+}
+.site[data-avatar="ready"] .world[data-scene="about"] {
+  background-image: url("/dawn.webp");
+}
+.site[data-avatar="ready"] .world[data-scene="experience"] {
+  background-position: 66% 50%;
+}
+.site[data-avatar="ready"] .world[data-scene="projects"] {
+  background-position: 97% center;
+}
+.avatar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100svh;
+  width: 50%;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  opacity: 0;
+}
+[data-avatar="ready"] .avatar {
+  opacity: 1;
+  transition: opacity .36s;
+}
+.landing .avatar:not(.unfolded) {
+  position: absolute;
+  width: 57%;
+}
+.swordsman {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.swordsman:active {
+  cursor: grabbing;
+}
+.swordsman:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: -5px;
+}
+[data-avatar="ready"] .swordsman,
+[data-avatar="ready"] .avatar button,
+.avatar a {
+  pointer-events: auto;
+}
+.avatar:not(.unfolded) .swordsman {
+  mask-image: linear-gradient(to right, transparent, black 4%);
+}
+.avatar:not(.unfolded)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 72%,#010909bb 100%);
+  mask-image: linear-gradient(to right, transparent, black 20%);
+}
+.avatar .figureActions {
+  z-index: 1;
+}
+.landing .heroCopy,
+.homeFooter,
+.endbar,
+.chapterIndex {
+  position: relative;
+  z-index: 2;
+}
+.homeFooter,
+.endbar {
+  pointer-events: none;
+}
+.homeFooter > *,
+.endbar > * {
+  pointer-events: auto;
+}
+.chapter .avatar:not(.unfolded) {
+  width: 44%;
+  height: calc(100svh - var(--top));
+  top: var(--top);
+}
+.chapter .avatar:not(.unfolded) .swordsman {
+  mask-image: linear-gradient(to bottom, black 76%, transparent 100%),
+    linear-gradient(to right, transparent, black 9%);
+  mask-composite: intersect;
+}
+.chapter .avatar:not(.unfolded) ~ .portfolioContent .chapterInner {
+  position: relative;
+  z-index: 2;
+}
+.chapter[data-avatar="ready"]:not([data-chapter="arsenal"]) .world::after {
+  background: linear-gradient(90deg,#01070bf5 0%,#01080ceb 39%,#010908ad 61%,#04171222),
+    linear-gradient(#010708ca,transparent 32%,#010608b5);
+}
+.figureActions {
+  position: absolute;
+  bottom: calc(var(--foot) + 8px);
+  right: var(--gutter);
+}
+.landing .figureActions {
+  right: 10%;
+}
+.figureExpand,
+.avatar .roundTool {
+  border: 1px solid #d0fce656;
+  color: #f3fff8;
+  background: #051610a3;
+  backdrop-filter: blur(9px);
+  border-radius: 100px;
+  min-width: 44px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-shadow: 0 1px 3px #010706;
+}
+.figureExpand {
+  gap: 7px;
+  font: 600 16px/1 var(--display);
+  padding-inline: 13px;
+  box-shadow: 0 2px 14px #0109073d;
+}
+.figureExpand svg {
+  color: var(--mint);
+}
+.figureExpand:hover,
+.avatar .roundTool:hover,
+.avatar .roundTool[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: var(--mint);
+  background-color: #021f18e0;
+}
+.site[data-chapter="arsenal"] .avatar:not(.unfolded) {
+  position: absolute;
+  top: calc(var(--top) - 20px);
+  width: min(42%, 600px);
+  height: 235px;
+  right: 5%;
+}
+.site[data-chapter="arsenal"] .figureActions {
+  bottom: 28%;
+}
+.site[data-chapter="arsenal"] .chapterInner.arsenal {
+  pointer-events: none;
+}
+.site[data-chapter="arsenal"] .chapterInner.arsenal :is(.gallery,.next) {
+  pointer-events: auto;
+}
+.avatar.unfolded {
+  position: fixed;
+  width: 100%;
+  height: 100dvh;
+  z-index: 25;
+  background:
+    linear-gradient(180deg,#000b,transparent 22%,transparent 64%,#01090ef2),
+    linear-gradient(#03131847, #0103097d),
+    #021315 url("/veranda.webp") center / cover;
+  pointer-events: auto;
+  animation: enter .33s ease-out;
+}
+.avatar.unfolded .swordsman {
+  touch-action: none;
+}
+.cameraHead,
+.cameraViews,
+.figureTools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.cameraHead {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: max(19px,env(safe-area-inset-top));
+  justify-content: space-between;
+  pointer-events: none;
+}
+.cameraViews {
+  gap: 21px;
+}
+.cameraViews button {
+  text-transform: uppercase;
+  font: 700 19px/1 var(--display);
+  position: relative;
+  text-shadow: 0 2px 7px black;
+  min-height: 44px;
+}
+.cameraViews button[aria-pressed="true"] {
+  color: var(--mint);
+}
+.cameraViews button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  height: 4px;
+  bottom: 1px;
+  left: 0;
+  right: 0;
+  clip-path: polygon(0 80%,32% 28%,100% 0,81% 41%,95% 66%,33% 100%);
+}
+.figureTools,
+.figureCaption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.figureTools {
+  bottom: max(35px,env(safe-area-inset-bottom));
+  gap: 7px;
+}
+.figureTools svg {
+  width: 18px;
+}
+.figureTools .haki {
+  color: #ffd883;
+  border-color: #fcc974aa;
+}
+.figureCaption {
+  width: min(90%,540px);
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 11px 17px;
+  border-left: 2px solid var(--mint);
+  background: #031111df;
+  backdrop-filter: blur(8px);
+}
+.site[data-avatar="ready"][data-conversation] .avatar:not(.unfolded) {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 52%;
+  height: 100dvh;
+  z-index: 11;
+  pointer-events: none;
+}
+[data-avatar="ready"][data-conversation] .portfolioContent > :not(dialog) {
+  visibility: hidden;
+}
+[data-avatar="ready"] .askDialog {
+  margin-left: max(5%,calc(25% - 268px));
+  width: min(43%,535px);
+}
+[data-avatar="ready"] .askDialog::backdrop {
+  background: linear-gradient(90deg,#010908f5 31%,#041012c7 49%,#01090700 76%);
+  backdrop-filter: none;
+}
+@media (max-width:1030px) {
+  .chapter .avatar:not(.unfolded) {
+    width: 40%;
+  }
+  .figureActions {
+    right: 9%;
+  }
+}
+@media (max-width:900px) {
+  .cameraViews {
+    gap: 12px;
+  }
+  .cameraViews button {
+    font-size: 17px;
+  }
+}
+@media (max-width:760px) and (orientation:portrait) {
+  .landing[data-avatar="ready"] .world {
+    background-size: auto max(56svh,355px);
+    background-position: 78% 0;
+  }
+  .landing[data-avatar="ready"] .world::after {
+    background: linear-gradient(#010807bb,transparent 14%,#020b0b30 28%,#020908 55%);
+  }
+  .landing .avatar:not(.unfolded) {
+    right: 0;
+    top: 23px;
+    width: 100%;
+    height: max(52svh,320px);
+  }
+  .landing .avatar:not(.unfolded) .swordsman {
+    mask-image: linear-gradient(black 68%,transparent 98%);
+  }
+  .avatar:not(.unfolded)::after {
+    display: none;
+  }
+  .chapter[data-avatar="ready"]:not([data-chapter="arsenal"]) .world::after {
+    background: linear-gradient(#020807ae,transparent 17%,#030b0dc4 32%,#030b0d 40%);
+  }
+  .chapter[data-avatar="ready"]:not([data-chapter="arsenal"]) .chapterInner {
+    pointer-events: none;
+  }
+  .chapter[data-avatar="ready"] .chapterInner:not(.arsenal) > :not(h1,.eyebrow) {
+    pointer-events: auto;
+  }
+  .figureActions,
+  .landing .figureActions {
+    right: 5%;
+    bottom: 16%;
+  }
+  .chapter .avatar:not(.unfolded) {
+    position: absolute;
+    top: 34px;
+    right: 0;
+    width: 76%;
+    height: max(34svh,238px);
+  }
+  .chapter .avatar:not(.unfolded) .swordsman {
+    mask-image: linear-gradient(black 59%,transparent 100%);
+  }
+  .site[data-chapter="arsenal"] .avatar:not(.unfolded) {
+    top: 40px;
+    width: 57%;
+    height: 174px;
+    right: 0;
+  }
+  .site[data-chapter="arsenal"] .figureActions {
+    bottom: 18%;
+  }
+  .avatar.unfolded {
+    background-image: linear-gradient(#000b,transparent 26%,transparent 65%,#01090eef),
+    linear-gradient(#03131847,#0103097d),url("/veranda-portrait.webp");
+  }
+  .cameraViews button {
+    font-size: 16px;
+  }
+  .cameraHead {
+    top: max(9px,env(safe-area-inset-top));
+  }
+  .figureTools {
+    gap: 4px;
+  }
+}
+@media (max-width:760px) {
+  [data-avatar="ready"] .askDialog {
+    margin: auto auto max(12px,3dvh);
+    width: calc(100% - 24px);
+  }
+  [data-avatar="ready"] .askDialog .chat {
+    max-height: 62dvh;
+    padding: 24px;
+  }
+  [data-avatar="ready"] .askDialog::backdrop {
+    background: linear-gradient(transparent 15%,#010808f2 43%);
+  }
+  .site[data-avatar="ready"][data-conversation] .avatar:not(.unfolded) {
+    top: 0;
+    width: 100%;
+    height: 46dvh;
+  }
+}
+@media (max-height:580px) and (orientation:landscape) {
+  .cameraHead { top: 6px; }
+  .figureTools { left: auto;right: 3%;transform: none;bottom: 9px; }
+  .figureCaption { bottom: 62px; font-size: 13px; }
+  .chapter .avatar:not(.unfolded) { width: 41%; }
+  .landing .avatar:not(.unfolded) { width: 48%; }
+  .figureActions, .landing .figureActions { bottom: 14%; }
+}
