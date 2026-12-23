@@ -10,6 +10,8 @@ export function useSound(recordings: Recordings) {
   const [enabled, setEnabled] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const music = useRef<HTMLAudioElement | null>(null);
+  const musicGain = useRef<GainNode | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
   const fadeFrame = useRef(0);
   const fx = useRef<HTMLAudioElement | null>(null);
   const active = useRef(true);
@@ -17,14 +19,31 @@ export function useSound(recordings: Recordings) {
   const cinematic = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
   const meter = useRef<{
-    context: AudioContext;
     analyser: AnalyserNode;
     samples: Uint8Array<ArrayBuffer>;
   } | null>(null);
+  const getContext = useCallback(() => {
+    if (!window.AudioContext) return null;
+    try {
+      return (audioContext.current ??= new AudioContext());
+    } catch {
+      return null;
+    }
+  }, []);
   const fadeMusic = useCallback((target: number, duration: number) => {
     cancelAnimationFrame(fadeFrame.current);
     const track = music.current;
-    if (!track || track.paused || track.volume === target) return;
+    if (!track || track.paused) return;
+    const gain = musicGain.current;
+    if (gain) {
+      const now = gain.context.currentTime;
+      const level = gain.gain.value;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.linearRampToValueAtTime(target, now + duration / 1000);
+      return;
+    }
+    if (track.volume === target) return;
     const from = track.volume;
     const start = performance.now();
     const tick = (now: number) => {
@@ -50,22 +69,39 @@ export function useSound(recordings: Recordings) {
     fadeMusic(bedLevel, 620);
   }, [fadeMusic]);
   const begin = useCallback(() => {
-    if (!active.current || document.hidden || cinematic.current) return;
+    if (!active.current || document.hidden) return;
+    // Unlock on a real gesture, before delayed sword and cinematic cues.
+    const context = getContext();
+    if (context?.state === "suspended") void context.resume().catch(() => {});
+    if (cinematic.current) return;
     if (!music.current) {
-      const bg = new Audio("/night.mp3");
+      const bg = new Audio();
       bg.loop = true;
       bg.volume = 0;
-      // Some mobile browsers ignore element volume. Never play a full-volume
-      // backing track over a spoken answer on those devices.
-      if (bg.volume !== 0) return;
+      // On devices with hardware-only element volume, mix through Web Audio.
+      if (bg.volume !== 0) {
+        if (!context) return;
+        try {
+          const gain = context.createGain();
+          gain.gain.value = 0;
+          context.createMediaElementSource(bg).connect(gain).connect(context.destination);
+          musicGain.current = gain;
+        } catch {
+          return;
+        }
+      }
+      bg.src = "/moonlit-deck.mp3";
       music.current = bg;
     }
     if (music.current.paused) {
-      music.current.volume = 0;
+      if (musicGain.current) {
+        musicGain.current.gain.cancelScheduledValues(0);
+        musicGain.current.gain.value = 0;
+      } else music.current.volume = 0;
       void music.current.play().catch(() => {});
-      fadeMusic(bedLevel, 1100);
+      fadeMusic(voice.current && !voice.current.paused ? 0.045 : bedLevel, 1100);
     }
-  }, [fadeMusic]);
+  }, [fadeMusic, getContext]);
   const focusMovie = useCallback(
     (value: boolean) => {
       cinematic.current = value;
@@ -97,7 +133,10 @@ export function useSound(recordings: Recordings) {
       document.removeEventListener("visibilitychange", visibility);
       stop();
       pauseMusic();
-      void meter.current?.context.close();
+      music.current = null;
+      musicGain.current = null;
+      void audioContext.current?.close();
+      audioContext.current = null;
       meter.current = null;
       voice.current = null;
     };
@@ -130,17 +169,17 @@ export function useSound(recordings: Recordings) {
       if (!active.current || document.hidden || cinematic.current) return;
       stop();
       const id = sequence.current;
+      const context = getContext();
       if (!voice.current) {
         voice.current = new Audio();
-        if (window.AudioContext) {
+        if (context) {
           try {
-            const context = new AudioContext();
             const analyser = context.createAnalyser();
             analyser.fftSize = 512;
             analyser.smoothingTimeConstant = .32;
             context.createMediaElementSource(voice.current).connect(analyser);
             analyser.connect(context.destination);
-            meter.current = { context, analyser, samples: new Uint8Array(analyser.frequencyBinCount) };
+            meter.current = { analyser, samples: new Uint8Array(analyser.frequencyBinCount) };
           } catch {
             // Media playback still works on browsers without analysis support.
             voice.current = new Audio();
@@ -151,20 +190,20 @@ export function useSound(recordings: Recordings) {
       const finish = () => { if (id === sequence.current) stop(); };
       clip.src = file;
       clip.onended = clip.onerror = finish;
-      if (meter.current?.context.state === "suspended") {
-        void meter.current.context.resume().catch(finish);
+      if (meter.current && context?.state === "suspended") {
+        void context.resume().catch(finish);
       }
-      fadeMusic(0.035, 110);
+      fadeMusic(0.045, 110);
       setSpeaking(true);
       void clip.play().catch(finish);
     },
-    [fadeMusic, stop, recordings],
+    [fadeMusic, getContext, stop, recordings],
   );
   const mouth = useCallback(() => {
     const m = meter.current;
     if (!m || !voice.current || voice.current.paused) return null;
     m.analyser.getByteFrequencyData(m.samples);
-    return articulation(m.samples, m.context.sampleRate);
+    return articulation(m.samples, m.analyser.context.sampleRate);
   }, []);
   const toggle = () => {
     active.current = !active.current;
