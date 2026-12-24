@@ -39,7 +39,7 @@ export default function Avatar({route,chapter,sword,blocked,focused,ready,setRea
   const motionOff = paused ?? still;
   const state: AvatarState = {
     route,chapter,sword,blocked,focused,light,paused:motionOff,
-    frame:expanded ? framing : "scene",mouth:audio.mouth,
+    frame:expanded ? framing : "scene",mouth:audio.mouth,speaking:audio.speaking,
   };
   const latest = useRef(state);
   const activate = () => {

@@ -265,7 +265,7 @@ function stage(renderer: T.WebGLRenderer, actor: GLTF, arsenal: GLTF, initial: A
     const delta = previous ? ms-previous : 16;
     // Spend frames on gestures, poses, and speech. Idle breathing and cloth
     // can run at 30 fps (24 on smaller devices) at the same spatial detail.
-    const busy = ms < activeUntil || travel < 1 || elapsed-burst < 3.4 || elapsed-nod < .7 || open > .01;
+    const busy = settings.speaking || ms < activeUntil || travel < 1 || elapsed-burst < 3.4 || elapsed-nod < .7;
     const interval = busy ? 15 : settings.light ? 39 : 31;
     if (previous && !settings.paused && delta < interval) { wake(); return; }
     previous=ms;
@@ -343,12 +343,14 @@ function stage(renderer: T.WebGLRenderer, actor: GLTF, arsenal: GLTF, initial: A
       yaw=damp(yaw,horizontal*.13,5,dt);
       pitch=damp(pitch,gaze.y*.066*front*attention,5,dt);
     }
-    const speech=paused ? null : settings.mouth();
-    open=paused ? 0 : damp(open,speech?.open??0,speech?22:14,dt);
-    round=paused ? 0 : damp(round,speech?.round??0,19,dt);
+    // Each pose already blends across sounds using the media clock. A second
+    // frame-based damping pass would put the jaw behind fast consonants.
+    const speech=paused || !settings.speaking ? null : settings.mouth();
+    open=speech?.open ?? 0;
+    round=speech?.round ?? 0;
     head.quaternion.copy(rest);
     head.rotateY(yaw+twist);
-    head.rotateX(pitch+.067*beat-.012*Math.sin(elapsed*1.57)+.056*power+.061*energy+.021*open);
+    head.rotateX(pitch+.067*beat-.012*Math.sin(elapsed*1.57)+.056*power+.061*energy);
     const blink=paused ? 0 : 1-smoothstep(Math.abs(elapsed-blinkAt),.027,elapsed<blinkAt?.105:.166);
     surface.blink.value=blink;
     for(const lid of lids) lid.morphTargetInfluences![lid.morphTargetDictionary!.Blink]=blink;

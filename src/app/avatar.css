@@ -153,9 +153,9 @@
 }
 .site[data-chapter="arsenal"] .avatar:not(.unfolded) {
   position: absolute;
-  top: calc(var(--top) - 20px);
+  top: var(--top);
   width: min(42%, 600px);
-  height: 235px;
+  height: 211px;
   right: 5%;
 }
 .site[data-chapter="arsenal"] .figureActions {
@@ -328,9 +328,9 @@
     mask-image: linear-gradient(black 59%,transparent 100%);
   }
   .site[data-chapter="arsenal"] .avatar:not(.unfolded) {
-    top: 40px;
+    top: var(--top);
     width: 57%;
-    height: 174px;
+    height: 154px;
     right: 0;
   }
   .site[data-chapter="arsenal"] .figureActions {

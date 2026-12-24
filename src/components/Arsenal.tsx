@@ -42,24 +42,19 @@ export default function Arsenal() {
     setZoom(1);
     setReset((n) => n + 1);
   }
+  function frameSpeaker() {
+    if (document.querySelector("dialog[open]")) return;
+    window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
+  }
   useEffect(() => {
     if (!take || revealed) return;
+    // Reframe during the draw so the speaker is visible when the line starts.
+    frameSpeaker();
     const id = cue.current;
     const delay = window.setTimeout(
       () => {
         setRevealed(true);
         speak(take, id);
-        if (
-          !document.querySelector("dialog[open]") &&
-          matchMedia("(max-width:760px)").matches
-        ) {
-          document
-            .querySelector(".stage")
-            ?.scrollIntoView({
-              block: "start",
-              behavior: still ? "instant" : "smooth",
-            });
-        }
       },
       1650,
     );
@@ -153,9 +148,11 @@ export default function Arsenal() {
                 {audio.enabled && take && audio.recordings[take] && (
                   <button
                     className="textLink"
-                    onClick={() =>
-                      audio.speaking ? audio.stop() : audio.speak(take)
-                    }
+                    onClick={() => {
+                      if (audio.speaking) return audio.stop();
+                      frameSpeaker();
+                      audio.speak(take);
+                    }}
                   >
                     {audio.speaking ? <Square size={15} /> : <Play size={15} />}
                     {audio.speaking ? "Stop" : "Listen"}

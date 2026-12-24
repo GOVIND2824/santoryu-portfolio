@@ -10,6 +10,7 @@ export type AvatarState = {
   blocked: boolean;
   light: boolean;
   focused: boolean;
+  speaking: boolean;
   sword: Sword | null;
   mouth: () => Mouth | null;
 };

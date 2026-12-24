@@ -837,6 +837,18 @@ summary::-webkit-details-marker {
   font: 600 30px var(--display);
   color: var(--tone);
 }
+@media (min-width: 761px) and (max-height: 920px) {
+  .honors:has(.honor) {
+    display: flex;
+    flex-direction: column;
+  }
+  .honors:has(.honor) .award[aria-pressed="true"] {
+    order: -2;
+  }
+  .honors:has(.honor) > div {
+    order: -1;
+  }
+}
 @keyframes enter {
   from {
     opacity: 0;

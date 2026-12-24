@@ -13,15 +13,38 @@ export const takes: Take[] = [
 ];
 
 export type Mouth = { open: number; round: number };
-export function articulation(samples: Uint8Array, sampleRate: number): Mouth {
-  const hz = sampleRate / (samples.length * 2);
-  let low = 0, mid = 0, high = 0;
-  for (let i = 1; i < samples.length && i * hz < 4400; i++) {
-    const value = samples[i] / 255;
-    if (i * hz < 550) low = Math.max(low, value);
-    else if (i * hz < 1600) mid = Math.max(mid, value);
-    else high = Math.max(high, value);
+type Track = { ends: number[]; shapes: string; energy: number[] };
+
+// Both morphs lower the same jaw, so the weights share one range.
+const shapes: Record<string, readonly [number, number]> = {
+  X: [0, 0], A: [0, 0], B: [.21, 0], C: [.63, .04], D: [.98, 0],
+  E: [.22, .65], F: [.02, .56], G: [.12, .04], H: [.46, .07],
+};
+
+export function articulation(track: Track, seconds: number): Mouth {
+  const { ends, shapes: sequence, energy } = track;
+  const time = seconds * 100;
+  if (!(time >= 0 && time < ends[ends.length - 1])) return { open: 0, round: 0 };
+  let lo = 0, hi = ends.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (ends[mid] <= time) lo = mid + 1;
+    else hi = mid;
   }
-  const open = Math.min(1, Math.max(0, (low * .45 + mid * .65 + high * .23 - .29) * 1.45));
-  return { open, round: Math.max(0, low - .65 * mid - .3 * high) * open };
+  // Anticipate the next sound slightly, but preserve short lip closures.
+  const i = time < (ends[lo - 1] ?? 0) + 2 ? lo - 1 : lo;
+  const boundary = ends[i] ?? 0;
+  const lead = Math.min(4, (boundary - (ends[i - 1] ?? 0)) * .55);
+  const t = Math.max(0, Math.min(1, (time - boundary + lead) / (lead + 2)));
+  const blend = t * t * (3 - 2 * t);
+  const [a, b] = shapes[sequence[i]] ?? shapes.X;
+  const [c, d] = shapes[sequence[i + 1]] ?? shapes.X;
+  const sample = Math.max(0, time / 4 - .5);
+  const j = Math.floor(sample);
+  const level = (energy[j] ?? 0) * (1 - (sample - j)) + (energy[j + 1] ?? 0) * (sample - j);
+  const strength = Math.min(1, level / 17) * (.65 + .0035 * level);
+  return {
+    open: (a + (c - a) * blend) * strength,
+    round: (b + (d - b) * blend) * strength,
+  };
 }

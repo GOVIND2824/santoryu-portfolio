@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { chapterCues } from "@/lib/content";
 import { articulation, type Take, type Recordings } from "@/lib/voice";
+import mouthCues from "@/lib/mouth-cues.json";
 
 type ChapterCue = (typeof chapterCues)[keyof typeof chapterCues];
 const bedLevel = 0.18;
@@ -18,10 +19,7 @@ export function useSound(recordings: Recordings) {
   const sequence = useRef(0);
   const cinematic = useRef(false);
   const voice = useRef<HTMLAudioElement | null>(null);
-  const meter = useRef<{
-    analyser: AnalyserNode;
-    samples: Uint8Array<ArrayBuffer>;
-  } | null>(null);
+  const currentTake = useRef<Take | null>(null);
   const getContext = useCallback(() => {
     if (!window.AudioContext) return null;
     try {
@@ -62,9 +60,11 @@ export function useSound(recordings: Recordings) {
     fx.current?.pause();
     fx.current = null;
     if (voice.current) {
-      voice.current.onended = voice.current.onerror = null;
+      voice.current.onended = voice.current.onerror = voice.current.onplaying = null;
+      voice.current.onwaiting = voice.current.onseeking = null;
       voice.current.pause();
     }
+    currentTake.current = null;
     setSpeaking(false);
     fadeMusic(bedLevel, 620);
   }, [fadeMusic]);
@@ -137,7 +137,6 @@ export function useSound(recordings: Recordings) {
       musicGain.current = null;
       void audioContext.current?.close();
       audioContext.current = null;
-      meter.current = null;
       voice.current = null;
     };
   }, [begin, pauseMusic, stop]);
@@ -169,41 +168,25 @@ export function useSound(recordings: Recordings) {
       if (!active.current || document.hidden || cinematic.current) return;
       stop();
       const id = sequence.current;
-      const context = getContext();
-      if (!voice.current) {
-        voice.current = new Audio();
-        if (context) {
-          try {
-            const analyser = context.createAnalyser();
-            analyser.fftSize = 512;
-            analyser.smoothingTimeConstant = .32;
-            context.createMediaElementSource(voice.current).connect(analyser);
-            analyser.connect(context.destination);
-            meter.current = { analyser, samples: new Uint8Array(analyser.frequencyBinCount) };
-          } catch {
-            // Media playback still works on browsers without analysis support.
-            voice.current = new Audio();
-          }
-        }
-      }
-      const clip = voice.current;
+      const clip = voice.current ??= new Audio();
       const finish = () => { if (id === sequence.current) stop(); };
       clip.src = file;
       clip.onended = clip.onerror = finish;
-      if (meter.current && context?.state === "suspended") {
-        void context.resume().catch(finish);
-      }
+      clip.onplaying = () => {
+        if (id === sequence.current) currentTake.current = take;
+      };
+      clip.onwaiting = clip.onseeking = () => { currentTake.current = null; };
       fadeMusic(0.045, 110);
       setSpeaking(true);
       void clip.play().catch(finish);
     },
-    [fadeMusic, getContext, stop, recordings],
+    [fadeMusic, stop, recordings],
   );
   const mouth = useCallback(() => {
-    const m = meter.current;
-    if (!m || !voice.current || voice.current.paused) return null;
-    m.analyser.getByteFrequencyData(m.samples);
-    return articulation(m.samples, m.analyser.context.sampleRate);
+    const clip = voice.current;
+    const take = currentTake.current;
+    if (!take || !clip || clip.paused || clip.ended || clip.seeking || clip.readyState < 2) return null;
+    return articulation(mouthCues[take], clip.currentTime);
   }, []);
   const toggle = () => {
     active.current = !active.current;
