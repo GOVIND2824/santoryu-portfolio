@@ -17,10 +17,10 @@
   background-image: url("/dawn.webp");
 }
 .site[data-avatar="ready"] .world[data-scene="experience"] {
-  background-position: 66% 50%;
+  background-position-x: 66%;
 }
 .site[data-avatar="ready"] .world[data-scene="projects"] {
-  background-position: 97% center;
+  background-position-x: 97%;
 }
 .avatar {
   position: fixed;
